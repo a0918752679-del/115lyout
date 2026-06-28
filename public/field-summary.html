@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>外勤回報彙整</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1769e0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="外勤彙整">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icons/icon.svg">
+<style>
+:root{
+  --bg:#061421; --card:#102a44; --ink:#eaf7ff; --mut:#86a7bd;
+  --line:#2c5d7d; --cyan:#4bdcff; --blue:#1769e0; --green:#0fb981; --red:#ef5b75; --gold:#ffd166;
+  --shadow:0 18px 45px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:radial-gradient(circle at 15% 0%,rgba(75,220,255,.22),transparent 28%),radial-gradient(circle at 95% 12%,rgba(23,105,224,.28),transparent 30%),linear-gradient(180deg,#06101b,#0a1a2a 42%,#06101b)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:24px 24px}
+.header{position:sticky;top:0;z-index:20;padding:14px;background:linear-gradient(180deg,rgba(6,16,27,.96),rgba(6,16,27,.78));backdrop-filter:blur(14px);border-bottom:1px solid rgba(75,220,255,.22)}
+.header h1{margin:0;font-size:22px}.header p{margin:5px 0 0;color:var(--mut);font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 92px;position:relative}
+.nav{display:flex;gap:8px;margin-top:12px}.nav a{flex:1;text-align:center;text-decoration:none;color:#fff;border:1px solid rgba(139,222,255,.28);border-radius:16px;padding:12px;font-weight:950;background:#ffffff0b}.nav a.on{background:linear-gradient(135deg,#1769e0,#0fb981)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{border:1px solid rgba(139,222,255,.25);border-radius:20px;background:linear-gradient(160deg,rgba(16,42,68,.94),rgba(7,20,33,.92));padding:14px;box-shadow:var(--shadow)}.kpi span{font-size:12px;color:var(--mut);font-weight:900}.kpi b{display:block;font-size:28px;margin-top:6px}
+.card{background:linear-gradient(160deg,rgba(16,42,68,.94),rgba(7,20,33,.92));border:1px solid rgba(75,220,255,.28);border-radius:22px;padding:14px;margin:12px 0;box-shadow:var(--shadow)}
+.filter{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end}
+label{display:block;color:#cfeeff;font-weight:900;font-size:13px;margin-bottom:6px}
+input,select{width:100%;border:1px solid rgba(139,222,255,.35);background:#061827;color:var(--ink);border-radius:14px;padding:12px;font-size:15px;outline:none}
+button,.btn{border:0;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:950;color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1769e0,#0fb981)}
+.btnSec{background:#ffffff12;border:1px solid rgba(255,255,255,.18)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.list{display:grid;gap:10px;margin-top:12px}
+.item{border:1px solid rgba(139,222,255,.22);background:#ffffff0a;border-radius:18px;padding:13px;display:grid;grid-template-columns:1.1fr 1.6fr auto;gap:12px;align-items:center}
+.item h3{margin:0;font-size:18px}.meta{font-size:12px;color:var(--mut);line-height:1.7}.addr{font-size:13px;line-height:1.6;color:#dff8ff}.actions{display:grid;gap:8px;min-width:120px}.actions a,.actions button{font-size:13px;padding:9px 10px;border-radius:12px}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.footerBar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:linear-gradient(180deg,rgba(6,16,27,0),rgba(6,16,27,.96) 30%);padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.footerInner{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}.filter{grid-template-columns:1fr}.item{grid-template-columns:1fr}.actions{grid-template-columns:1fr 1fr}.nav{display:grid;grid-template-columns:1fr 1fr}.footerInner{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="header">
+  <h1>外勤回報彙整</h1>
+  <p>獨立彙整外勤架設回報，可查詢、修正與匯出成果。</p>
+  <nav class="nav">
+    <a href="/">首頁</a>
+    <a href="/field-report">填寫回報</a>
+    <a class="on" href="/field-summary">回報彙整</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <div class="filter">
+      <div><label>月份</label><select id="monthFilter"><option value="">全部</option></select></div>
+      <div><label>機台</label><select id="deviceFilter"><option value="">全部</option></select></div>
+      <div><label>關鍵字</label><input id="keyword" placeholder="場次、地點、路燈、回報人"></div>
+      <button id="btnReload" type="button">重新讀取</button>
+    </div>
+    <div class="tools">
+      <a class="btn" href="/api/export/excel" target="_blank">匯出全部 Excel</a>
+      <a class="btn btnSec" href="/api/field-reports" target="_blank">查看 JSON</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<div class="footerBar">
+  <div class="footerInner">
+    <a class="btn btnSec" href="/">返回首頁</a>
+    <a class="btn" href="/field-report">新增回報</a>
+  </div>
+</div>
+
+<script>
+let REPORTS = [];
+const $ = q => document.querySelector(q);
+const fmtDate = v => v ? new Date(v).toLocaleString("zh-TW") : "-";
+function monthOf(r){ return r.month || (r.dateISO ? Number(String(r.dateISO).slice(5,7)) : ""); }
+function renderFilters(){
+  const months = [...new Set(REPORTS.map(monthOf).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
+  $("#monthFilter").innerHTML = '<option value="">全部</option>' + months.map(m=>`<option value="${m}">${m}月</option>`).join("");
+  const devices = [...new Set(REPORTS.map(r=>r.deviceId).filter(Boolean))].sort();
+  $("#deviceFilter").innerHTML = '<option value="">全部</option>' + devices.map(d=>`<option value="${d}">${d}</option>`).join("");
+}
+function filtered(){
+  const m = $("#monthFilter").value;
+  const d = $("#deviceFilter").value;
+  const k = $("#keyword").value.trim().toUpperCase();
+  return REPORTS.filter(r=>{
+    if(m && String(monthOf(r)) !== String(m)) return false;
+    if(d && r.deviceId !== d) return false;
+    if(k){
+      const hay = [r.sessionNo,r.dutyAddress,r.signAddress,r.lampNo,r.submitter,r.note,r.deviceId].join(" ").toUpperCase();
+      if(!hay.includes(k)) return false;
+    }
+    return true;
+  });
+}
+function renderKpis(){
+  const rows = filtered();
+  const today = new Date().toISOString().slice(0,10);
+  const todayCount = REPORTS.filter(r=>r.dateISO===today).length;
+  const devices = new Set(REPORTS.map(r=>r.deviceId).filter(Boolean)).size;
+  const last = REPORTS.map(r=>r.submittedAt).filter(Boolean).sort().pop();
+  $("#kpis").innerHTML = [
+    ["回報筆數", rows.length],
+    ["今日回報", todayCount],
+    ["機台數", devices],
+    ["最新更新", last ? fmtDate(last) : "-"]
+  ].map(x=>`<div class="kpi"><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
+}
+function renderList(){
+  const rows = filtered().sort((a,b)=>String(b.submittedAt||"").localeCompare(String(a.submittedAt||"")));
+  $("#list").innerHTML = rows.map(r=>`
+    <article class="item">
+      <div>
+        <h3>${r.sessionNo || "-"}</h3>
+        <div class="meta">${r.reportDate || r.dateISO || "-"}｜${r.deviceId || "-"}｜${r.calibrationValue ?? "-"}｜${r.distanceMeters ?? "-"}m</div>
+        <div class="meta">送出：${fmtDate(r.submittedAt)}</div>
+      </div>
+      <div class="addr">
+        執勤：${r.dutyAddress || "-"}<br>
+        告示牌：${r.signAddress || "-"}｜路燈 ${r.lampNo || "-"}
+      </div>
+      <div class="actions">
+        <a class="btn btnSec" href="/field-report?sessionNo=${encodeURIComponent(r.sessionNo || "")}">修正</a>
+        <a class="btn" href="/api/field-report/result-excel/${encodeURIComponent(r.sessionNo || "")}" target="_blank">Excel</a>
+      </div>
+    </article>
+  `).join("") || '<div class="empty">目前沒有符合條件的回報資料。</div>';
+}
+function render(){ renderKpis(); renderList(); }
+async function load(){
+  $("#list").innerHTML = '<div class="empty">讀取中...</div>';
+  const res = await fetch("/api/field-reports", {cache:"no-store"});
+  const json = await res.json();
+  REPORTS = json.reports || [];
+  renderFilters();
+  render();
+}
+["monthFilter","deviceFilter","keyword"].forEach(id=>document.addEventListener("input",e=>{ if(e.target && e.target.id===id) render(); }));
+$("#btnReload").onclick = load;
+load().catch(err=>{$("#list").innerHTML = `<div class="empty">${err.message}</div>`});
+if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("/service-worker.js").catch(()=>{}));
+</script>
+</body>
+</html>
